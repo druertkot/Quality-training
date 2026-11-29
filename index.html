@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#132135">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TKOT Training">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>TKOT RSS | ISO 9001 &amp; IATF 16949 Auditor Training</title>
+<style>
+  :root{
+    --navy:#132135; --navy2:#1c3350; --steel:#3c5a79; --accent:#c8862b; --accent2:#e3a94f;
+    --bg:#f4f5f7; --card:#ffffff; --ink:#1b222c; --muted:#5b6673; --line:#d9dee4;
+    --good:#2a7a4f; --bad:#b3362b; --warn:#9a6b11;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Arial,sans-serif;}
+  header.app{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 28px;}
+  header.app h1{margin:0;font-family:Georgia,serif;font-size:1.45rem;letter-spacing:.2px;}
+  header.app .sub{color:#c7d2df;font-size:.85rem;margin-top:4px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,30,45,.04);}
+  .panel h2{margin:0 0 6px;font-size:1.1rem;color:var(--navy2);}
+  .panel h3{margin:18px 0 8px;font-size:1rem;color:var(--navy2);border-bottom:2px solid var(--line);padding-bottom:6px;}
+  .grid-tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;}
+  .track-card{border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;transition:.15s;background:#fbfbfc;}
+  .track-card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(200,134,43,.18);}
+  .track-card.selected{border-color:var(--accent);background:#fff7ea;}
+  .track-card h4{margin:0 0 4px;color:var(--navy2);}
+  .track-card .meta{font-size:.78rem;color:var(--muted);}
+  .pill{display:inline-block;background:var(--steel);color:#fff;font-size:.7rem;border-radius:20px;padding:2px 10px;margin-right:6px;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px;}
+  input[type=text],input[type=password],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:.92rem;font-family:inherit;background:#fff;}
+  textarea{min-height:90px;resize:vertical;}
+  button{cursor:pointer;border:none;border-radius:6px;padding:10px 16px;font-size:.88rem;font-weight:600;background:var(--navy2);color:#fff;}
+  button:hover{background:var(--navy);}
+  button.accent{background:var(--accent);} button.accent:hover{background:var(--accent2);}
+  button.ghost{background:#fff;color:var(--navy2);border:1px solid var(--line);}
+  button.ghost:hover{background:#f0f2f5;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .tab{padding:7px 12px;border-radius:7px 7px 0 0;background:#e7eaee;color:var(--navy2);font-size:.8rem;cursor:pointer;font-weight:600;white-space:nowrap;}
+  .tab.active{background:var(--card);border:1px solid var(--line);border-bottom:none;}
+  .hidden{display:none !important;}
+  .content-block{line-height:1.55;font-size:.92rem;color:#2c3340;}
+  .content-block ul{margin:6px 0 10px 18px;padding:0;}
+  .content-block li{margin-bottom:4px;}
+  .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.72rem;font-weight:700;}
+  .badge.good{background:#e4f4ea;color:var(--good);}
+  .badge.bad{background:#fbe6e3;color:var(--bad);}
+  .badge.warn{background:#fdf0da;color:var(--warn);}
+  .q-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fcfcfd;}
+  .q-card .qtext{font-weight:600;font-size:.9rem;margin-bottom:8px;}
+  .opt{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;font-size:.88rem;background:#fff;}
+  .opt.picked{border-color:var(--navy2);background:#eef2f7;}
+  .opt.correct{border-color:var(--good);background:#e4f4ea;}
+  .opt.incorrect{border-color:var(--bad);background:#fbe6e3;}
+  table.score{width:100%;border-collapse:collapse;font-size:.88rem;}
+  table.score th,table.score td{border:1px solid var(--line);padding:7px 9px;text-align:left;}
+  table.score th{background:#eef1f4;}
+  .scorebar{height:10px;border-radius:6px;background:#e3e7ec;overflow:hidden;margin-top:4px;}
+  .scorebar > div{height:100%;background:var(--accent);}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;}
+  .note{font-size:.78rem;color:var(--muted);background:#f6f1e6;border:1px solid #ecdcb8;border-radius:6px;padding:8px 10px;margin-top:8px;}
+  .standards-banner{font-size:.82rem;background:#eef3f8;border:1px solid #c9d8e6;border-radius:8px;padding:12px 14px;margin-bottom:16px;color:#20344a;}
+  .standards-banner b{color:var(--navy2);}
+  .cert{border:10px double var(--accent);border-radius:10px;padding:40px;text-align:center;background:#fffdf7;}
+  .cert h2{font-family:Georgia,serif;color:var(--navy2);font-size:1.8rem;margin:4px 0;}
+  .cert .name{font-size:1.5rem;font-weight:700;color:var(--navy2);margin:14px 0;border-bottom:2px solid var(--accent);display:inline-block;padding:0 20px 6px;}
+  .cert .seq{font-family:monospace;font-size:.9rem;color:var(--muted);margin-top:18px;}
+  .locked{opacity:.55;pointer-events:none;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  @media print{
+    header.app,.no-print{display:none !important;}
+    body{background:#fff;}
+    .panel{box-shadow:none;border:none;}
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>TKOT RSS &mdash; ISO 9001 &amp; IATF 16949 Auditor Training</h1>
+  <div class="sub">Internal Auditor &amp; Lead Auditor Certification Platform &middot; Derek Druer, Instructor</div>
+</header>
+<div class="wrap">
+
+  <div class="panel" id="trackPanel">
+    <h2>1. Choose your program</h2>
+    <div class="standards-banner">
+      <b>Standards currency (Nov 2026):</b> ISO 9001:2026 published 16 Sept 2026; ISO 19011:2026 (4th ed.) published 27 May 2026. IATF 16949 remains the 2016 edition on its ISO 9001:2015 base (2nd edition targeted mid-2027). The <b>ISO 9001-only</b> tracks teach the current 2026 edition; the <b>Combined</b> tracks audit IATF 16949:2016 on its 2015 base and flag the 2026/2027 changes as "what's coming." Core tools reflect APQP 3rd ed. + standalone Control Plan (2024), the new AIAG &amp; VDA SPC Manual (1 July 2026), and current Ford/GM/Stellantis/Renault CSRs.
+    </div>
+    <div class="grid-tracks" id="trackGrid"></div>
+    <div class="row" style="margin-top:16px;">
+      <div style="flex:1;min-width:220px;">
+        <label>Candidate name</label>
+        <input type="text" id="candidateName" placeholder="Full name as it should appear on the certificate">
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <label>Training dates</label>
+        <input type="text" id="candidateDates" placeholder="e.g. Dec 1-3, 2026">
+      </div>
+      <div>
+        <button class="accent" id="startBtn" disabled onclick="startCourse()">Start / Resume Course</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="courseArea" class="hidden">
+    <div class="panel">
+      <div class="flex-between">
+        <div>
+          <h2 id="courseTitle"></h2>
+          <div class="sub" style="color:var(--muted);font-size:.82rem;" id="courseSub"></div>
+        </div>
+        <button class="ghost" onclick="backToTracks()">&larr; Switch program</button>
+      </div>
+      <div class="tabs" id="dayTabs"></div>
+      <div id="dayContentWrap"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Score Dashboard</h2>
+      <div id="scoreDashboard"></div>
+    </div>
+
+    <div class="panel" id="certPanel"></div>
+  </div>
+
+  <div class="panel no-print">
+    <div class="flex-between">
+      <h2 style="margin:0;">Trainer Panel</h2>
+      <div id="trainerLockRow">
+        <input type="password" id="trainerPass" placeholder="Trainer passcode" style="display:inline-block;width:180px;">
+        <button class="ghost" onclick="unlockTrainer()">Unlock</button>
+      </div>
+    </div>
+    <div class="note">Trainer use only. Ask your instructor if you need help.</div>
+    <div id="trainerBody" class="locked"></div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   TRACKS
+   ========================================================= */
+const TRACKS = {
+  A1: {code:'A1', name:'Internal Auditor — Combined', scope:'ISO 9001:2026 + IATF 16949', days:3, hoursPerDay:7, pass:75,
+       skills:['Audit Planning','Audit Observation','Audit Report & Follow-up','Corrective Action']},
+  A2: {code:'A2', name:'Lead Auditor — Combined', scope:'ISO 9001:2026 + IATF 16949', days:5, hoursPerDay:8, pass:80,
+       skills:['Audit Planning','Audit Observation','Audit Report & Follow-up','Corrective Action','Program Management & Leadership','Leading the Team Audit']},
+  B1: {code:'B1', name:'Internal Auditor — ISO 9001:2026 Only', scope:'ISO 9001:2026 only', days:3, hoursPerDay:7, pass:75,
+       skills:['Audit Planning','Audit Observation','Audit Report & Follow-up','Corrective Action']},
+  B2: {code:'B2', name:'Lead Auditor — ISO 9001:2026 Only', scope:'ISO 9001:2026 only', days:5, hoursPerDay:8, pass:80,
+       skills:['Audit Planning','Audit Observation','Audit Report & Follow-up','Corrective Action','Program Management & Leadership','Leading the Team Audit']}
+};
+
+/* =========================================================
+   MULTIPLE-CHOICE QUESTION POOLS (4 options each)
+   ========================================================= */
+const POOLS = {
+'audit-definitions':[
+  {q:'Per ISO 19011, an audit is best defined as:', options:['A systematic, independent, documented process for obtaining evidence and evaluating it objectively against audit criteria','Any inspection of a finished product','A disciplinary meeting with an underperforming employee','An unannounced site visit by a customer'], a:0},
+  {q:"The 'audit client' is:", options:['The person who performs the audit','The organization or person requesting the audit','The organization being audited','The standard used as criteria'], a:1},
+  {q:"A 'finding' is:", options:["The organization's quality policy",'A synonym for a nonconformity only','The result of evaluating collected audit evidence against audit criteria','The final signed report'], a:2},
+  {q:"'Conformance' and 'compliance' differ in that:", options:['They are identical terms','Conformance refers to fulfillment of a requirement (product/criteria) while compliance refers to conforming to a rule such as a procedure or standard (process/criteria)','Compliance only applies to government regulations','Conformance only applies to audits, not products'], a:1}
+],
+'iso9001-clause-structure':[
+  {q:'The Harmonized Structure used by ISO 9001:2015/2026 and IATF 16949 has how many main clauses (Context through Improvement)?', options:['4','5','7','10'], a:2},
+  {q:'Which clause group covers resources, competence, awareness, communication, and documented information?', options:['Support','Operation','Leadership','Performance Evaluation'], a:0},
+  {q:'Management review, internal audit, and monitoring/measurement sit under which clause?', options:['Support','Operation','Performance Evaluation','Improvement'], a:2},
+  {q:'Who is accountable for QMS effectiveness throughout the organization?', options:['Only the quality manager','Top management','The external certification body','Each department independently'], a:1}
+],
+'iso9001-2026':[
+  {q:'ISO 9001:2026 was published on:', options:['15 Jan 2026','16 Sept 2026','1 Jan 2027','It has not yet been published'], a:1},
+  {q:'Under ISO 9001:2026 clause 9.2.2, each internal audit must now define, along with scope and criteria:', options:['A budget','Specific objectives','A minimum team size','A customer signature'], a:1},
+  {q:'ISO 9001:2026 clause 7.1.6 (organizational knowledge) was broadened to explicitly require:', options:['Only hiring certified engineers','Retaining, applying, and sharing the knowledge needed to achieve QMS results','Outsourcing all design knowledge','Eliminating the clause entirely'], a:1},
+  {q:'Under ISO 9001:2026, continual improvement requirements are consolidated into:', options:['Clause 10.3 (unchanged)','Clause 10.1','Clause 6.1','Clause 4.2'], a:1}
+],
+'iatf-additions':[
+  {q:'Per IATF 16949 Sanctioned Interpretation 4 (clause 7.2.3), which of these is NOT one of the minimum competencies required of ALL internal auditors (QMS, manufacturing-process, and product)?', options:['Understanding of the automotive process approach to auditing, including risk-based thinking','Understanding of applicable customer-specific requirements','Personal certification from a national accreditation body','Understanding how to plan, conduct, report, and close out audit findings'], a:2},
+  {q:'Beyond the shared competencies, a manufacturing-process auditor must additionally demonstrate:', options:['Fluency in a second language','Technical understanding of the relevant manufacturing process(es), including process risk analysis (e.g., PFMEA) and control plan','Authority to approve capital expenditure','A university engineering degree'], a:1},
+  {q:'Maintaining internal auditor competence over time (SI 4 items f and g) requires:', options:['Nothing further once initially trained','Executing a minimum number of audits per year as defined by the organization, and keeping current with internal/external changes','Only annual refresher reading with no audit activity','Re-taking the original course every 5 years with no other requirement'], a:1},
+  {q:'Which clause introduced the requirement for documented corporate responsibility policies (anti-bribery, code of conduct, ethics escalation)?', options:['4.3.2','5.1.1.1','7.2.3','8.3.2.3'], a:1}
+],
+'iso19011-2026':[
+  {q:'ISO 19011:2026 (4th edition) was published on:', options:['27 May 2026','1 Jan 2025','It remains the 2018 edition','16 Sept 2026'], a:0},
+  {q:"Compared to the 2018 edition, ISO 19011:2026 removed the phrase that internal auditors should be independent 'if practicable', replacing it with guidance that:", options:['Independence is no longer a principle at all','Where independence is not possible, every effort should be made to remove bias and encourage objectivity','Only external auditors need be independent','Independence only matters for product audits'], a:1},
+  {q:'Under ISO 19011:2026, when nonconformities are graded during an audit, the grading criteria should be:', options:["Left to each auditor's personal judgment with no record",'Defined and communicated','Decided solely by the auditee','Applied only to major findings'], a:1},
+  {q:'ISO 19011:2026 expanded guidance on:', options:['Eliminating opening and closing meetings','Remote auditing methods','Removing the audit-programme concept','Banning the use of checklists'], a:1}
+],
+'audit-phases-1-6':[
+  {q:'During audit preparation, the auditor should review all of the following EXCEPT:', options:['Past audit results and open corrective actions','Changes in personnel, processes, or products','Applicable criteria (organizational, customer, statutory/regulatory)',"The auditee's annual performance bonus structure"], a:3},
+  {q:'A turtle diagram is used during the audit primarily to:', options:["Score the auditee's attitude",'Analyze a process and its interactions (inputs, outputs, resources, methods, measures)','Replace the opening meeting','Calculate the Cpk of a process'], a:1},
+  {q:'Open-ended questions are most useful when:', options:['The auditee is freely offering detailed information already','The auditor needs more information or the auditee is not offering it freely','Closing the audit','Confirming a yes/no fact only'], a:1},
+  {q:'When an auditee becomes angry or defensive, the auditor should primarily:', options:['Match their tone to assert authority','Stay calm, practice active listening, and escalate to the lead auditor/quality manager if unresolved','End the audit immediately with no finding','Ignore the behavior and skip that area entirely'], a:1}
+],
+'audit-phases-7-12':[
+  {q:'A finding should be written as:', options:['A first-person opinion of the auditor','A negative, passive-voice statement tied to criteria and objective evidence','An accusation naming the individual operator','A list of general suggestions with no evidence cited'], a:1},
+  {q:'Which grading reflects the most serious outcome?', options:['Minor nonconformity','No nonconformity','Major or repeat nonconformity','Opportunity for improvement'], a:2},
+  {q:'Before an auditor can declare a corrective action request closed, they must:', options:["Accept the auditee's verbal assurance only",'Verify that all required actions are actually in place','Wait exactly 90 days regardless of evidence','Have the customer sign off, not the auditor'], a:1},
+  {q:"'Read-across' in corrective action means:", options:['Reading the finding aloud at the closing meeting','Checking whether a permanent action should also be applied to similar processes','Cross-referencing the finding to a dictionary definition','Re-auditing the exact same process twice in one day'], a:1}
+],
+'corrective-action':[
+  {q:'A root-cause analysis for a corrective action request should address:', options:['Occurrence only','Occurrence, detection, and (where relevant) system failure','Only who made the mistake','Cost impact only'], a:1},
+  {q:'A containment action differs from a permanent corrective action in that it:', options:['Is the final fix and needs no follow-up','Is a temporary measure while the permanent fix is developed and verified','Is always more expensive','Is optional and rarely used'], a:1},
+  {q:'Every permanent corrective action should have:', options:["No owner, since it's a team effort",'A responsible owner and a target completion date','Only a target date, never an owner','Approval from the audited operator only'], a:1},
+  {q:"A 'repeat' nonconformity is one that:", options:['Was found for the first time this audit','Was previously identified and recurs, indicating the earlier corrective action was not effective','Only applies to product audits','Automatically closes itself after 30 days'], a:1}
+],
+'core-tools-apqp-controlplan':[
+  {q:'As of 2024, the AIAG Control Plan is published as:', options:['Part of APQP only, with no standalone manual','A standalone 1st-edition manual, separate from APQP','Discontinued entirely','Only available from Ford'], a:1},
+  {q:'APQP 3rd edition (2024) added emphasis on:', options:['Sourcing, change management, APQP metrics, risk-mitigation plans, and gated management','Removing the Production Part Approval Process','Eliminating control plans','A five-year planning cycle'], a:0},
+  {q:'The three Control Plan phases are:', options:['Design, Build, Ship','Prototype, Pre-launch, Production','Draft, Review, Final','Plan, Do, Check'], a:1},
+  {q:'APQP phases (Product Design, Process Design, Product & Process Validation) are best managed:', options:['Strictly in sequence with no overlap ever allowed','With appropriate overlap/simultaneous engineering where practical','Only by the customer, not the supplier','Entirely after the production launch'], a:1}
+],
+'core-tools-spc':[
+  {q:'As of July 2026, the current harmonized SPC reference for automotive suppliers is:', options:['AIAG SPC 2nd edition (2005), unchanged','The new AIAG & VDA SPC Manual, 1st edition','ISO 19011:2026','There is no current SPC manual'], a:1},
+  {q:'Common cause variation is best described as:', options:['A one-time assignable event','The many factors consistently acting on a process, producing predictable variation','Always a sign the process is out of control','Only found in attribute data'], a:1},
+  {q:'Before calculating process capability (e.g., Cpk), the process should be:', options:['In control (stable) and shown to be normal, or the data otherwise understood','Already out of control','Measured only once','Reviewed only by the customer'], a:0},
+  {q:'Special cause variation typically results in:', options:['No change to the control chart','Points outside control limits or non-random patterns within them','Only a shift in the specification limits','Automatic process shutdown with no further action'], a:1}
+],
+'core-tools-fmea':[
+  {q:'In the current AIAG & VDA FMEA Handbook, Action Priority (AP) replaces:', options:['The Control Plan','The Risk Priority Number (RPN) as the primary prioritization method','The PPAP submission level','The turtle diagram'], a:1},
+  {q:"A Design FMEA's special characteristics typically feed into:", options:['The Process FMEA as failure modes to address',"The customer's invoice","The SPC manual's title page",'A different company\'s FMEA only'], a:0},
+  {q:'The FMEA 7-step approach begins with:', options:['Risk analysis','Planning and Preparation','Optimization','Results documentation only'], a:1},
+  {q:'An FMEA should be treated as:', options:['A one-time document never revisited','A living document updated as the product/process or field experience changes','Optional paperwork with no audit relevance','Something only the customer may edit'], a:1}
+],
+'core-tools-msa-ppap':[
+  {q:'A GR&R study primarily evaluates:', options:['Repeatability (equipment) and reproducibility (appraiser) variation in a measurement system','Only the cost of the gauge', "The supplier's delivery performance", "The product's shelf life"], a:0},
+  {q:'Per AIAG MSA guidance, a GR&R result above roughly 30% is generally:', options:['Always acceptable','Considered unacceptable and in need of improvement','Irrelevant to audit criteria','Only a concern for attribute data'], a:1},
+  {q:'PPAP requires, among its elements:', options:['A Part Submission Warrant (PSW) and an initial process-capability study','Only a certificate of insurance','A single verbal confirmation from the supplier','Nothing beyond a sample part'], a:0},
+  {q:'Can production parts normally be shipped without PSW approval?', options:['Yes, always','No — PSW approval is expected before/at production shipment','Only on weekends','Only if the part is under $10'], a:1}
+],
+'csr-cqi':[
+  {q:'Customer-specific requirements (CSRs) should be treated by an organization as:', options:['A fixed list that never changes','A living, version-controlled input that must be monitored and re-evaluated as OEMs update them','Optional guidance with no audit relevance','Identical across all OEM customers'], a:1},
+  {q:'A CQI process-specific audit (e.g., for heat treating or welding) is typically structured around:', options:['A cover page/report, process requirement checklist, job audit, and a checklist of monitored parameters','A single pass/fail checkbox','Only a financial audit of the process', "A review of the CEO's calendar"], a:0},
+  {q:'During a CSR-focused audit, is the auditor required to audit every single CSR every time?', options:['Yes, always, without exception','No — sampling of CSRs is acceptable','Only if the customer is present','Only for first-time audits'], a:1},
+  {q:'Recent OEM CSR updates an auditor should stay current on include:', options:['Ford, GM, Stellantis, and Renault CSR revisions issued in 2025–2026','Only CSRs issued before 2010','CSRs are no longer issued by OEMs','A single universal CSR used by all automakers'], a:0}
+],
+'risk-based-process-auditing':[
+  {q:'A process-based audit approach primarily evaluates:', options:['A checklist with no regard for process interactions','The process and its interactions (inputs, outputs, resources, controls) rather than isolated checklist items','Only the facility\'s appearance','Only financial performance'], a:1},
+  {q:'Risk-based thinking in ISO 9001 means an organization should:', options:['Avoid documenting any risks','Identify and address risks and opportunities that could affect QMS results','Eliminate all risk before operating','Treat risk only as a legal department\'s job'], a:1},
+  {q:'PDCA stands for:', options:['Plan-Do-Check-Act','Process-Design-Control-Audit','Prepare-Deliver-Confirm-Approve','Plan-Delay-Cancel-Adjust'], a:0},
+  {q:'Open-ended audit questions work well with risk-based thinking because they:', options:['Force a yes/no answer','Let the auditor probe how risks are actually being managed in practice','Are always faster than closed questions','Are required by law'], a:1}
+],
+'documented-information':[
+  {q:"'Documented information' in ISO 9001 refers to:", options:['Paper documents only','Both documents (to be maintained) and records (to be retained), in any medium','Only electronic files','Only customer-facing documents'], a:1},
+  {q:'Changes to documented information should be:', options:['Made freely with no review','Controlled and reviewed before/after the change','Prohibited entirely once issued', "Only the auditor's responsibility"], a:1},
+  {q:'A record is documented information that is primarily:', options:['Maintained and frequently updated going forward','Retained as evidence of what was done or achieved','Always classified as confidential','Irrelevant to audit evidence'], a:1},
+  {q:"When planning changes to the QMS (ISO 9001:2026 clause 6.3), the organization must now also:", options:['Ignore any need to monitor the change afterward','Communicate, monitor, and review the change for effectiveness','Only inform the certification body','Delay all changes until the next audit'], a:1}
+],
+'audit-program-management':[
+  {q:'Managing an audit program per ISO 19011 includes defining:', options:['Objectives, resources, and auditor-competence evaluation/selection', "Only the company logo on the report", "The auditee's lunch menu",'Nothing beyond a single audit date'], a:0},
+  {q:'When planning a multi-site or multi-shift audit, a lead auditor should primarily consider:', options:['Sampling strategy and how representative the sampled sites/shifts are','Visiting only the site closest to headquarters','Skipping any site the auditee requests to skip','Using the same single auditor regardless of workload'], a:0},
+  {q:'Evaluating auditor competence as part of program management should consider:', options:['Only the number of certificates held','Demonstrated knowledge/skill per ISO 19011 and, where relevant, feedback from auditees/stakeholders','Seniority alone','Nothing — competence is assumed once hired'], a:1},
+  {q:'ISO 19011:2026 added guidance that audit-programme risk examples should include:', options:['Lack of top-management sponsorship and unsecured IT tools','Only weather-related travel delays','Only currency exchange rates','Nothing new was added'], a:0}
+],
+'report-writing-leadership':[
+  {q:'An audit report intended for management review should primarily communicate:', options:['Only a pass/fail stamp with no detail','Findings, root causes, overall conclusion, and the recommendation, tied to evidence',"The auditor's personal opinions of staff",'Nothing until the next calendar year'], a:1},
+  {q:"Verifying a permanent corrective action's effectiveness typically means:", options:["Trusting the auditee's report with no further check",'Checking objective evidence that the action worked and addressed the root cause','Waiting indefinitely with no verification','Only checking that paperwork was filed'], a:1},
+  {q:'Maintaining audit records over time supports:', options:['Nothing beyond filing requirements','Trend analysis, program improvement, and demonstrating auditor/process history','Only legal defense, never improvement','Replacing the need for future audits'], a:1},
+  {q:"A lead auditor's recommendation following an audit might include:", options:['Certification/continuation recommendation and any follow-up audit needed', "A recommendation on the auditee's unrelated personnel matters", "Setting the auditee's prices", "Approving the auditee's marketing materials"], a:0}
+],
+'leading-team-audit':[
+  {q:'When leading a multi-auditor team audit, the lead auditor should primarily:', options:['Do all the interviewing personally while the team watches','Assign roles, coordinate the opening/closing meetings, and consolidate the team\'s findings','Let each auditor write a separate, unreviewed report','Avoid the closing meeting entirely'], a:1},
+  {q:'At the closing meeting, the lead auditor should:', options:['Present findings objectively and confirm auditee understanding before requesting corrective action','Only hand over a sealed envelope with no discussion','Skip presenting any findings','Let the auditee decide which findings count'], a:0},
+  {q:"If team members disagree on a finding's grading during the audit, the lead auditor should:", options:['Ignore the disagreement and pick one at random','Facilitate a review against the criteria and reach a documented, defensible conclusion','Let the auditee decide the grading','Cancel the finding entirely'], a:1},
+  {q:'Mentoring an internal auditor during a team audit mainly means:', options:['Taking over every task so they do nothing','Letting them lead parts of the audit with the lead auditor\'s oversight and feedback','Scoring them without any feedback','Excluding them from the closing meeting'], a:1}
+]
+};
+
+/* =========================================================
+   HALF-DAY CONTENT + POOL ASSIGNMENT, PER TRACK
+   Each entry: {day, half:'AM'|'PM', title, body(html), pools:[...]}
+   ========================================================= */
+const HALVES = {
+A1:[
+ {day:1,half:'AM',title:'Audit Principles & ISO 19011',body:`<ul><li>Audit definitions: audit, auditee, auditor, audit client, finding, criteria, conformance vs. compliance, record, scope, standard.</li><li>ISO 19011 principles: ethical conduct, fair presentation, due professional care, confidentiality, independence, evidence-based approach, process-based evaluation.</li></ul>`,pools:['audit-definitions']},
+ {day:1,half:'PM',title:'ISO 9001 / IATF 16949 Clause Structure',body:`<ul><li>ISO 9001 clause structure: Context · Leadership · Planning · Support · Operation · Performance Evaluation · Improvement.</li><li>IATF 16949 additions: CSR integration (4.3.2), product safety (4.4.1.2), corporate responsibility/anti-bribery (5.1.1.1), process owners (5.1.1.3), risk analysis (6.1.2.1), contingency plans (6.1.2.2), calibration-record enhancements (7.1.5.2.1), internal-auditor competency (7.2.3), QMS documentation (7.5.1.1), embedded software (8.3.2.3).</li><li>Documentation structure: IATF &amp; CSR &rarr; Policy &rarr; Plan/Procedure &rarr; Instructions &amp; Methods &rarr; Evidence &amp; Records.</li></ul>`,pools:['iso9001-clause-structure','iatf-additions']},
+ {day:2,half:'AM',title:'Audit Process I — Preparation Through Conducting',body:`<ul><li>Phases 1-3: Preparation, Planning/Opening Meeting.</li><li>Conducting the audit: turtle diagram/process worksheet, open-ended questioning, interviewing, managing conflict, objective evidence, forward/backward tracing.</li></ul>`,pools:['audit-phases-1-6']},
+ {day:2,half:'PM',title:'Audit Process II — Closing Through Corrective Action',body:`<ul><li>Phases 4-6: Prepare for Closing, Closing Meeting; findings written as negative, passive-voice statements.</li><li>Phases 7-12: report, distribution, auditee response, corrective action request, follow-up verification, closure. Grading: no NC / repeat NC / minor / major / repeat audit necessary.</li></ul>`,pools:['audit-phases-7-12','corrective-action']},
+ {day:3,half:'AM',title:'Core Tools — APQP, SPC, FMEA',body:`<ul><li>APQP: 5 phases; Control Plans (Prototype/Pre-launch/Production).</li><li>SPC: common vs. special cause variation, stability/normality prerequisites, process capability (Cpk).</li><li>FMEA: DFMEA/PFMEA linkage, AIAG-VDA 7-step approach, Action Priority.</li></ul>`,pools:['core-tools-apqp-controlplan','core-tools-spc','core-tools-fmea']},
+ {day:3,half:'PM',title:'Core Tools (MSA/PPAP), CSR &amp; Hands-On Audit',body:`<ul><li>MSA: GR&amp;R, variable vs. attribute systems. PPAP: 18 elements, 5 levels, PSW.</li><li>CSR/CQI as audit criteria.</li><li><b>Hands-on:</b> mock process audit, one finding, one CAR.</li></ul>`,pools:['core-tools-msa-ppap','csr-cqi']}
+],
+B1:[
+ {day:1,half:'AM',title:'Audit Principles & ISO 19011:2026',body:`<ul><li>Audit definitions.</li><li>ISO 19011:2026 principles, including current independence/objectivity wording and risk-based audit-programme planning.</li></ul>`,pools:['audit-definitions','iso19011-2026']},
+ {day:1,half:'PM',title:'ISO 9001:2026 Clause Structure',body:`<ul><li>Full ISO 9001:2026 clause structure, including the 2026 changes: separate risk/opportunity treatment (6.1.2/6.1.3), expanded planning of changes (6.3), broadened organizational knowledge (7.1.6), defined internal-audit objectives (9.2.2), consolidated improvement (10.1).</li></ul>`,pools:['iso9001-2026']},
+ {day:2,half:'AM',title:'Audit Process I — Preparation Through Conducting',body:`<ul><li>Preparation, planning/opening meeting, conducting the audit: turtle diagram, open-ended questioning, interviewing, managing conflict.</li></ul>`,pools:['audit-phases-1-6']},
+ {day:2,half:'PM',title:'Audit Process II — Closing Through Corrective Action',body:`<ul><li>Closing meeting, findings writing, grading, corrective-action steps through closure, using the organization's own QMS documents as criteria.</li></ul>`,pools:['audit-phases-7-12','corrective-action']},
+ {day:3,half:'AM',title:'Process Approach &amp; Risk-Based Thinking',body:`<ul><li>Process approach and risk-based thinking as practical audit tools; PDCA; generic improvement tools (control charts, Pareto, root-cause).</li></ul>`,pools:['risk-based-process-auditing']},
+ {day:3,half:'PM',title:'Documented Information &amp; Hands-On Audit',body:`<ul><li>Documented information control as audit criteria.</li><li><b>Hands-on:</b> mock process audit, one finding, one CAR.</li></ul>`,pools:['documented-information','corrective-action']}
+],
+A2:[
+ {day:1,half:'AM',title:'Audit Principles &amp; ISO 19011 (Lead-Auditor Depth)',body:`<ul><li>Audit definitions.</li><li>ISO 19011:2026 clause 7 competence requirements in depth, including emerging-technology and information-security competence and auditee/stakeholder feedback.</li></ul>`,pools:['audit-definitions','iso19011-2026']},
+ {day:1,half:'PM',title:'ISO 9001 / IATF 16949 Clause Structure (Lead-Auditor Depth)',body:`<ul><li>ISO 9001/IATF clause structure; IATF 16949 7.2.3 (SI 4) and 7.2.4 as lead-auditor qualification criteria; risk-based/process-based approach by audit type (QMS, manufacturing-process, product).</li></ul>`,pools:['iso9001-clause-structure','iatf-additions']},
+ {day:2,half:'AM',title:'Audit Process I (Lead-Auditor Depth)',body:`<ul><li>Leading preparation, planning, and the opening meeting; conducting the audit; handling difficult auditees; escalation.</li></ul>`,pools:['audit-phases-1-6']},
+ {day:2,half:'PM',title:'Audit Process II (Lead-Auditor Depth)',body:`<ul><li>Leading the closing meeting; grading findings against defined/communicated criteria; reporting outcome and recommendation.</li></ul>`,pools:['audit-phases-7-12','corrective-action']},
+ {day:3,half:'AM',title:'Core Tools Deep Dive — APQP, SPC',body:`<ul><li>APQP control-plan linkage across all 5 phases.</li><li>SPC distribution/capability (Cpk) interpretation and non-normal data, per the new AIAG &amp; VDA SPC Manual.</li></ul>`,pools:['core-tools-apqp-controlplan','core-tools-spc']},
+ {day:3,half:'PM',title:'Core Tools Deep Dive — FMEA, MSA, PPAP, CSR',body:`<ul><li>FMEA 7-step/Action-Priority tables.</li><li>MSA variable/attribute acceptance tables; PPAP submission levels 1-5; CSR/CQI checklists.</li></ul>`,pools:['core-tools-fmea','core-tools-msa-ppap','csr-cqi']},
+ {day:4,half:'AM',title:'Audit Program Management',body:`<ul><li>Managing an audit program: objectives, resources, auditor-competence evaluation/selection, team roles; planning multi-site/multi-shift audits and sampling.</li></ul>`,pools:['audit-program-management']},
+ {day:4,half:'PM',title:'Reporting &amp; Leadership',body:`<ul><li>Writing the audit report for management review; root-cause evaluation; verifying permanent corrective action and read-across; closing audits and maintaining records.</li></ul>`,pools:['report-writing-leadership']},
+ {day:5,half:'AM',title:'Core Tools &amp; CSR Recap (= Internal Auditor Day 3 AM/PM)',body:`<ul><li>Recap of APQP/SPC/FMEA/MSA/PPAP/CSR as audit criteria, ahead of the team hands-on audit.</li></ul>`,pools:['core-tools-apqp-controlplan','core-tools-spc','core-tools-fmea','core-tools-msa-ppap','csr-cqi']},
+ {day:5,half:'PM',title:'Hands-On Team Audit (Candidate as Lead Auditor)',body:`<ul><li><b>Hands-on:</b> candidate leads a 2-3 person mock audit team, directs the opening/closing meeting, consolidates findings, and signs the CAR.</li></ul>`,pools:['leading-team-audit']}
+],
+B2:[
+ {day:1,half:'AM',title:'Audit Principles &amp; ISO 19011:2026 (Lead-Auditor Depth)',body:`<ul><li>Audit definitions.</li><li>ISO 19011:2026 clause 7 auditor conduct/competency, including emerging-technology and information-security/privacy competence.</li></ul>`,pools:['audit-definitions','iso19011-2026']},
+ {day:1,half:'PM',title:'ISO 9001:2026 Clause Structure (Lead-Auditor Depth)',body:`<ul><li>Full ISO 9001:2026 clause structure; process-based and risk-based audit approach applied across the clause set.</li></ul>`,pools:['iso9001-2026']},
+ {day:2,half:'AM',title:'Audit Process I (Lead-Auditor Depth)',body:`<ul><li>Leading preparation, planning, opening meeting, conducting the audit at lead-auditor depth.</li></ul>`,pools:['audit-phases-1-6']},
+ {day:2,half:'PM',title:'Audit Process II (Lead-Auditor Depth)',body:`<ul><li>Leading the closing meeting, grading findings against defined/communicated criteria, recommending audit outcome.</li></ul>`,pools:['audit-phases-7-12','corrective-action']},
+ {day:3,half:'AM',title:'Process Approach &amp; Risk-Based Thinking (Deep Dive)',body:`<ul><li>Process approach and turtle-diagram analysis; risk-based thinking applied to QMS planning.</li></ul>`,pools:['risk-based-process-auditing']},
+ {day:3,half:'PM',title:'Improvement Methodology &amp; Documented Information',body:`<ul><li>PDCA, root-cause analysis, any statistical/FMEA tools the organization has adopted, evaluated as audit criteria; documented-information control.</li></ul>`,pools:['documented-information','corrective-action']},
+ {day:4,half:'AM',title:'Audit Program Management',body:`<ul><li>Managing an audit program per ISO 19011:2026: objectives, resources, auditor selection/competence, team roles; planning multi-site/multi-auditor audits.</li></ul>`,pools:['audit-program-management']},
+ {day:4,half:'PM',title:'Reporting &amp; Leadership',body:`<ul><li>Report writing for management review; verifying corrective action and closure; maintaining records.</li></ul>`,pools:['report-writing-leadership']},
+ {day:5,half:'AM',title:'Quality Tools Recap (= Internal Auditor Day 3)',body:`<ul><li>Recap of process approach, risk-based thinking, and documented information as audit criteria, ahead of the team hands-on audit.</li></ul>`,pools:['risk-based-process-auditing','documented-information']},
+ {day:5,half:'PM',title:'Hands-On Team Audit (Candidate as Lead Auditor)',body:`<ul><li><b>Hands-on:</b> candidate leads a mock audit team, directs the opening/closing meeting, consolidates findings, and signs the CAR.</li></ul>`,pools:['leading-team-audit']}
+]
+};
+
+const SKILL_DESC = {
+  'Audit Planning':'Submit the audit scope, criteria, and a one-page audit plan/agenda for the mock process audit.',
+  'Audit Observation':'Submit your interview notes and worksheet evidence (questions asked, objective evidence observed, tracing forward/backward).',
+  'Audit Report & Follow-up':'Submit one written finding (negative, passive-voice, tied to criteria and evidence) and the summary report section.',
+  'Corrective Action':'Submit a completed CAR: root cause (occurrence/detection/system), containment, permanent action, responsible owner, target date.',
+  'Program Management & Leadership':'Submit an audit-program plan: objectives, scope/resources, team roles, and how you selected/assessed auditor competency.',
+  'Leading the Team Audit':"Submit your notes on leading the team audit: how you assigned roles, ran the opening/closing meeting, and reached the team's conclusion."
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  track:null, candidate:'', dates:'', activeHalf:0,
+  quiz:{},      // halfKey -> {answers:[...], submitted:bool}
+  skills:{},    // skillName -> {text, trainerScore, note}
+  written:{text:'', trainerScore:null, note:''},
+  certNumber:null, certIssueDate:null
+};
+let trainerUnlocked = false;
+
+function storageKey(){ return 'tkotrss_state_'+(state.track||'none'); }
+function saveState(){ try{ localStorage.setItem(storageKey(), JSON.stringify(state)); }catch(e){} }
+function loadStateFor(track){
+  try{ const raw = localStorage.getItem('tkotrss_state_'+track); if(raw) return JSON.parse(raw); }catch(e){}
+  return null;
+}
+function halfKey(h){ return 'd'+h.day+h.half; }
+
+/* =========================================================
+   TRACK SELECTION
+   ========================================================= */
+function renderTrackGrid(){
+  const grid = document.getElementById('trackGrid');
+  grid.innerHTML='';
+  Object.values(TRACKS).forEach(t=>{
+    const div = document.createElement('div');
+    div.className='track-card'+(state.track===t.code?' selected':'');
+    div.onclick=()=>{ state.track=t.code; renderTrackGrid(); document.getElementById('startBtn').disabled=false; };
+    div.innerHTML = `<span class="pill">${t.code}</span><h4>${t.name}</h4>
+      <div class="meta">${t.scope} &middot; ${t.days} day${t.days>1?'s':''} (${t.hoursPerDay*t.days} hrs) &middot; pass mark ${t.pass}%</div>`;
+    grid.appendChild(div);
+  });
+}
+renderTrackGrid();
+
+function startCourse(){
+  const name = document.getElementById('candidateName').value.trim();
+  const dates = document.getElementById('candidateDates').value.trim();
+  if(!state.track){ alert('Pick a program first.'); return; }
+  const existing = loadStateFor(state.track);
+  if(existing && existing.candidate){
+    if(confirm('Resume previous session for '+existing.candidate+' on this device?')){ state = existing; }
+  }
+  state.candidate = name || state.candidate || 'Candidate';
+  state.dates = dates || state.dates || '';
+  saveState();
+  document.getElementById('courseArea').classList.remove('hidden');
+  const t = TRACKS[state.track];
+  document.getElementById('courseTitle').innerText = t.name;
+  document.getElementById('courseSub').innerText = t.scope + ' · Candidate: ' + state.candidate + (state.dates? ' · '+state.dates:'');
+  renderHalfTabs(); renderHalfContent(); renderDashboard(); renderTrainerBody();
+  window.scrollTo({top:document.getElementById('courseArea').offsetTop-10, behavior:'smooth'});
+}
+function backToTracks(){ document.getElementById('courseArea').classList.add('hidden'); }
+
+/* =========================================================
+   HALF-DAY TABS & CONTENT
+   ========================================================= */
+function renderHalfTabs(){
+  const halves = HALVES[state.track];
+  const wrap = document.getElementById('dayTabs');
+  wrap.innerHTML='';
+  halves.forEach((h,i)=>{
+    const tab=document.createElement('div');
+    tab.className='tab'+(state.activeHalf===i?' active':'');
+    tab.innerText = 'Day '+h.day+' '+h.half;
+    tab.onclick=()=>{ state.activeHalf=i; renderHalfTabs(); renderHalfContent(); };
+    wrap.appendChild(tab);
+  });
+  const examTab=document.createElement('div');
+  examTab.className='tab'+(state.activeHalf===halves.length?' active':'');
+  examTab.innerText='Final Written Audit Test';
+  examTab.onclick=()=>{ state.activeHalf=halves.length; renderHalfTabs(); renderHalfContent(); };
+  wrap.appendChild(examTab);
+}
+
+function renderHalfContent(){
+  const halves = HALVES[state.track];
+  const t = TRACKS[state.track];
+  const wrap = document.getElementById('dayContentWrap');
+  wrap.innerHTML='';
+  if(state.activeHalf < halves.length){
+    const h = halves[state.activeHalf];
+    const box = document.createElement('div');
+    box.innerHTML = `<h3>Day ${h.day} ${h.half} &mdash; ${h.title} <span class="pill" style="background:var(--accent);">~${t.hoursPerDay/2} hrs</span></h3>
+      <div class="content-block">${h.body}</div>`;
+    wrap.appendChild(box);
+    renderQuizBlock(wrap, h);
+    const isLastHalf = (state.activeHalf === halves.length-1);
+    if(isLastHalf){ t.skills.forEach(s=>renderSkillBlock(wrap, s)); }
+  } else {
+    const box = document.createElement('div');
+    box.innerHTML = `<h3>Final Written Audit Test</h3>
+      <div class="content-block">Write (or paste) your full practical audit exercise: scope and plan, at least one finding with criteria and objective evidence, and a completed corrective action request. The trainer scores this against the course rubric; it feeds your Skill Demonstration weighting.</div>`;
+    wrap.appendChild(box);
+    renderWrittenBlock(wrap);
+  }
+}
+
+/* =========================================================
+   MULTIPLE-CHOICE QUIZ (one test per half-day)
+   ========================================================= */
+function questionsFor(h){
+  let qs=[];
+  h.pools.forEach(p=>{ (POOLS[p]||[]).forEach(item=>qs.push(item)); });
+  return qs;
+}
+function renderQuizBlock(container, h){
+  const key = halfKey(h);
+  const bank = questionsFor(h);
+  if(bank.length===0) return;
+  if(!state.quiz[key]) state.quiz[key] = {answers:bank.map(()=>null), submitted:false};
+  const qs = state.quiz[key];
+  const box = document.createElement('div');
+  box.style.marginTop='14px';
+  box.innerHTML = `<h3>Knowledge Check &mdash; Day ${h.day} ${h.half} (multiple choice)</h3>`;
+  const list = document.createElement('div');
+  bank.forEach((item,i)=>{
+    const card = document.createElement('div');
+    card.className='q-card';
+    let optsHtml='';
+    item.options.forEach((opt,oi)=>{
+      const picked = qs.answers[i]===oi;
+      let cls='opt'+(picked?' picked':'');
+      if(qs.submitted){
+        if(oi===item.a) cls+=' correct';
+        else if(picked) cls+=' incorrect';
+      }
+      optsHtml+=`<div class="${cls}" ${qs.submitted?'':`onclick="pickAnswer('${key}',${i},${oi})"`}>${opt}</div>`;
+    });
+    card.innerHTML = `<div class="qtext">${i+1}. ${item.q}</div>${optsHtml}`;
+    list.appendChild(card);
+  });
+  box.appendChild(list);
+  if(!qs.submitted){
+    const btn=document.createElement('button');
+    btn.className='accent'; btn.innerText='Submit Test';
+    btn.onclick=()=>{ submitQuiz(key); };
+    box.appendChild(btn);
+  } else {
+    const sc = quizScore(key, h);
+    const res=document.createElement('div');
+    res.innerHTML = `<span class="badge ${sc.pct>=70?'good':'bad'}">${sc.correct}/${sc.total} correct (${sc.pct}%)</span>
+      <button class="ghost" style="margin-left:10px;" onclick="retakeQuiz('${key}')">Retake</button>`;
+    box.appendChild(res);
+  }
+  container.appendChild(box);
+}
+function pickAnswer(key, i, val){ state.quiz[key].answers[i]=val; saveState(); renderHalfContent(); }
+function submitQuiz(key){
+  const qs = state.quiz[key];
+  if(qs.answers.some(a=>a===null)){ alert('Answer every question before submitting.'); return; }
+  qs.submitted=true; saveState(); renderHalfContent(); renderDashboard();
+}
+function retakeQuiz(key){
+  const h = HALVES[state.track].find(x=>halfKey(x)===key);
+  const bank = questionsFor(h);
+  state.quiz[key]={answers:bank.map(()=>null), submitted:false};
+  saveState(); renderHalfContent(); renderDashboard();
+}
+function quizScore(key, h){
+  const bank = questionsFor(h);
+  const qs = state.quiz[key];
+  if(!qs) return {correct:0,total:bank.length,pct:0};
+  let correct=0;
+  bank.forEach((item,i)=>{ if(qs.answers[i]===item.a) correct++; });
+  const pct = bank.length? Math.round(100*correct/bank.length):0;
+  return {correct,total:bank.length,pct};
+}
+
+/* =========================================================
+   SKILL & WRITTEN SUBMISSIONS
+   ========================================================= */
+function renderSkillBlock(container, skillName){
+  if(!state.skills[skillName]) state.skills[skillName]={text:'', trainerScore:null, note:''};
+  const sk = state.skills[skillName];
+  const box=document.createElement('div');
+  box.style.marginTop='14px';
+  const statusBadge = sk.trainerScore ? `<span class="badge ${sk.trainerScore==='Pass'?'good':'bad'}">${sk.trainerScore}</span>` : `<span class="badge warn">Awaiting trainer review</span>`;
+  box.innerHTML = `<h3>Skill Demonstration — ${skillName} ${statusBadge}</h3>
+    <div class="content-block" style="margin-bottom:6px;">${SKILL_DESC[skillName]||''}</div>
+    <textarea id="skill_${cssSafe(skillName)}" ${sk.trainerScore?'disabled':''}>${escapeHtml(sk.text)}</textarea>
+    <div class="toolbar">${sk.trainerScore?'':`<button onclick="saveSkill('${skillName}')">Save Submission</button>`}</div>
+    ${sk.note?`<div class="note"><b>Trainer note:</b> ${escapeHtml(sk.note)}</div>`:''}`;
+  container.appendChild(box);
+}
+function saveSkill(skillName){
+  const el = document.getElementById('skill_'+cssSafe(skillName));
+  state.skills[skillName].text = el.value; saveState();
+  alert('Submission saved. The trainer will review it in the Trainer Panel.');
+}
+function renderWrittenBlock(container){
+  const w = state.written;
+  const statusBadge = w.trainerScore!==null ? `<span class="badge ${w.trainerScore>=70?'good':'bad'}">${w.trainerScore}%</span>` : `<span class="badge warn">Awaiting trainer review</span>`;
+  const box=document.createElement('div');
+  box.innerHTML = `<h3>Written Submission ${statusBadge}</h3>
+    <textarea id="writtenExam" style="min-height:220px;" ${w.trainerScore!==null?'disabled':''}>${escapeHtml(w.text)}</textarea>
+    <div class="toolbar">${w.trainerScore===null?'<button onclick="saveWritten()">Save Submission</button>':''}</div>
+    ${w.note?`<div class="note"><b>Trainer note:</b> ${escapeHtml(w.note)}</div>`:''}`;
+  container.appendChild(box);
+}
+function saveWritten(){
+  state.written.text = document.getElementById('writtenExam').value; saveState();
+  alert('Written test saved. The trainer will score it in the Trainer Panel.');
+}
+function cssSafe(s){ return s.replace(/[^a-z0-9]/gi,'_'); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* =========================================================
+   SCORE DASHBOARD
+   40% = average of every half-day MC test (equally weighted)
+   60% = skill elements (equally weighted), each must be "Pass"
+   ========================================================= */
+function renderDashboard(){
+  const area = document.getElementById('scoreDashboard');
+  if(!state.track){ area.innerHTML='<i>Select a program to begin.</i>'; return; }
+  const t = TRACKS[state.track];
+  const halves = HALVES[state.track].filter(h=>h.pools && h.pools.length);
+  const kWeight = halves.length? 40/halves.length : 0;
+  let kEarned=0, kRows='';
+  halves.forEach(h=>{
+    const key=halfKey(h);
+    const sc = quizScore(key,h);
+    const earned = sc.total? (sc.pct/100)*kWeight : 0;
+    kEarned += earned;
+    kRows += `<tr><td>Day ${h.day} ${h.half} — ${h.title}</td><td>${sc.total? sc.correct+'/'+sc.total+' ('+sc.pct+'%)':'not started'}</td><td>${earned.toFixed(1)} / ${kWeight.toFixed(1)}</td></tr>`;
+  });
+  const sSkills = t.skills;
+  const sWeight = 60/sSkills.length;
+  let sEarned=0, sRows='';
+  sSkills.forEach(name=>{
+    const sk = state.skills[name];
+    const passed = sk && sk.trainerScore==='Pass';
+    const earned = passed? sWeight : 0;
+    sEarned += earned;
+    const status = !sk||!sk.text ? 'not submitted' : (sk.trainerScore? sk.trainerScore : 'pending trainer review');
+    sRows += `<tr><td>${name}</td><td>${status}</td><td>${earned.toFixed(1)} / ${sWeight.toFixed(1)}</td></tr>`;
+  });
+  const overall = kEarned + sEarned;
+  const pct = Math.round(overall);
+  const allSkillsPass = sSkills.every(name=> state.skills[name] && state.skills[name].trainerScore==='Pass');
+  const passed = pct>=t.pass && allSkillsPass;
+  area.innerHTML = `
+    <table class="score">
+      <tr><th>Knowledge Test (40% — half-day MC tests)</th><th>Result</th><th>Points</th></tr>
+      ${kRows}
+      <tr><th>Skill Demonstration (60%)</th><th>Status</th><th>Points</th></tr>
+      ${sRows}
+    </table>
+    <div style="margin-top:12px;">
+      <div class="flex-between"><b>Overall score</b><b>${pct}% (need ${t.pass}%)</b></div>
+      <div class="scorebar"><div style="width:${Math.min(pct,100)}%;"></div></div>
+      <div style="margin-top:8px;">${passed?'<span class="badge good">PASS — eligible for certificate</span>':'<span class="badge bad">Not yet passing</span>'}</div>
+    </div>`;
+  window.__lastScore = {pct, passed};
+  renderCertPanel();
+}
+
+/* =========================================================
+   CERTIFICATE
+   ========================================================= */
+function certCounterKey(trackCode){ const yr=new Date().getFullYear(); return 'tkotrss_cert_seq_'+trackCode+'_'+yr; }
+function nextCertNumber(trackCode){
+  const yr=new Date().getFullYear();
+  const key=certCounterKey(trackCode);
+  let n = parseInt(localStorage.getItem(key)||'0',10)+1;
+  localStorage.setItem(key, String(n));
+  return `TKOT-RSS-${trackCode}-${yr}-${String(n).padStart(4,'0')}`;
+}
+function logCertificate(rec){
+  let log=[]; try{ log = JSON.parse(localStorage.getItem('tkotrss_cert_log')||'[]'); }catch(e){}
+  log.push(rec); localStorage.setItem('tkotrss_cert_log', JSON.stringify(log));
+}
+function renderCertPanel(){
+  const panel = document.getElementById('certPanel');
+  if(!state.track){ panel.innerHTML=''; return; }
+  const t = TRACKS[state.track];
+  const sc = window.__lastScore || {pct:0,passed:false};
+  if(!sc.passed){
+    panel.innerHTML = `<h2>Certificate</h2><div class="content-block">Available once the candidate reaches ${t.pass}% overall and every skill element is marked "Pass" by the trainer.</div>`;
+    return;
+  }
+  panel.innerHTML = `<h2>Certificate</h2>
+    <div class="content-block">Candidate has met the requirements for <b>${t.name}</b>.</div>
+    <div class="toolbar"><button class="accent" onclick="generateCertificate()">${state.certNumber? 'View Certificate':'Generate Certificate'}</button></div>
+    <div id="certDisplay" style="margin-top:14px;"></div>`;
+  if(state.certNumber){ renderCertDisplay(); }
+}
+function generateCertificate(){
+  if(!state.certNumber){
+    state.certNumber = nextCertNumber(state.track);
+    state.certIssueDate = new Date().toLocaleDateString();
+    logCertificate({number: state.certNumber, candidate: state.candidate, track: TRACKS[state.track].name, trackCode: state.track, score: window.__lastScore.pct, dates: state.dates, issued: state.certIssueDate});
+    saveState();
+  }
+  renderCertDisplay();
+}
+function renderCertDisplay(){
+  const t = TRACKS[state.track];
+  const d = document.getElementById('certDisplay');
+  d.innerHTML = `
+    <div class="cert">
+      <div style="letter-spacing:2px;color:var(--muted);font-size:.8rem;">TKOT RSS &middot; CERTIFICATE OF COMPLETION</div>
+      <h2>${t.name}</h2>
+      <div style="color:var(--muted);">${t.scope}</div>
+      <div class="name">${escapeHtml(state.candidate)}</div>
+      <div>has successfully completed the course requirements with an overall score of <b>${window.__lastScore.pct}%</b></div>
+      <div style="margin-top:18px;">Training dates: ${escapeHtml(state.dates)||'&mdash;'} &nbsp;|&nbsp; Issued: ${state.certIssueDate}</div>
+      <div style="margin-top:22px;">_____________________________<br>Derek Druer, Instructor &middot; TKOT RSS</div>
+      <div class="seq">Certificate No. ${state.certNumber}</div>
+    </div>
+    <div class="toolbar no-print"><button class="ghost" onclick="window.print()">Print / Save as PDF</button></div>`;
+}
+
+/* =========================================================
+   TRAINER PANEL
+   ========================================================= */
+function unlockTrainer(){
+  const v = document.getElementById('trainerPass').value;
+  if(v==='TKOTRSS'){ trainerUnlocked=true; renderTrainerBody(); }
+  else alert('Incorrect passcode.');
+}
+function renderTrainerBody(){
+  const body = document.getElementById('trainerBody');
+  if(!trainerUnlocked){ body.className='locked'; body.innerHTML='<i>Enter the trainer passcode to review submissions, score skills, and manage the certificate register.</i>'; return; }
+  body.className='';
+  if(!state.track){ body.innerHTML='<i>No course session active in this browser tab yet.</i>'; return; }
+  const t = TRACKS[state.track];
+  let html = `<h3>Score candidate: ${escapeHtml(state.candidate)} — ${t.name}</h3>`;
+  t.skills.forEach(name=>{
+    const sk = state.skills[name] || {text:'',trainerScore:null,note:''};
+    html += `<div class="q-card">
+      <div class="qtext">${name}</div>
+      <div style="white-space:pre-wrap;font-size:.85rem;background:#f6f7f9;border-radius:6px;padding:8px;min-height:40px;">${escapeHtml(sk.text)||'<i>No submission yet.</i>'}</div>
+      <div class="row" style="margin-top:8px;">
+        <select id="score_${cssSafe(name)}">
+          <option value="">— choose —</option>
+          <option value="Pass" ${sk.trainerScore==='Pass'?'selected':''}>Pass</option>
+          <option value="Fail" ${sk.trainerScore==='Fail'?'selected':''}>Fail</option>
+        </select>
+        <input type="text" id="note_${cssSafe(name)}" placeholder="Trainer note (optional)" value="${escapeHtml(sk.note)}" style="flex:1;min-width:200px;">
+        <button onclick="trainerSaveSkill('${name}')">Save</button>
+      </div>
+    </div>`;
+  });
+  const w = state.written;
+  html += `<div class="q-card">
+    <div class="qtext">Final Written Audit Test</div>
+    <div style="white-space:pre-wrap;font-size:.85rem;background:#f6f7f9;border-radius:6px;padding:8px;min-height:40px;">${escapeHtml(w.text)||'<i>No submission yet.</i>'}</div>
+    <div class="row" style="margin-top:8px;">
+      <div><label>Score (0-100)</label><input type="text" id="writtenScoreInput" value="${w.trainerScore!==null?w.trainerScore:''}" style="width:90px;"></div>
+      <div style="flex:1;"><label>Trainer note</label><input type="text" id="writtenNoteInput" value="${escapeHtml(w.note)}"></div>
+      <button onclick="trainerSaveWritten()">Save</button>
+    </div>
+  </div>`;
+
+  html += `<h3>Answer Key Review (Half-Day Knowledge Checks)</h3><div class="note">Review and, if needed, correct answers before live use. Each half-day test draws from the topic pool(s) relevant to that session's content.</div>`;
+  Object.keys(POOLS).forEach(topic=>{
+    html += `<details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:600;">${topic} (${POOLS[topic].length} items)</summary>`;
+    POOLS[topic].forEach((item,i)=>{
+      html += `<div style="font-size:.82rem;padding:4px 0;border-bottom:1px dashed var(--line);">${i+1}. ${item.q} <b>&rarr; ${escapeHtml(item.options[item.a])}</b></div>`;
+    });
+    html += `</details>`;
+  });
+
+  html += `<h3>Certificate Register (this browser)</h3>`;
+  let log=[]; try{ log = JSON.parse(localStorage.getItem('tkotrss_cert_log')||'[]'); }catch(e){}
+  if(log.length===0){ html += '<i>No certificates issued yet in this browser.</i>'; }
+  else{
+    html += `<table class="score"><tr><th>Cert #</th><th>Candidate</th><th>Program</th><th>Score</th><th>Dates</th><th>Issued</th></tr>`;
+    log.forEach(r=>{ html += `<tr><td>${r.number}</td><td>${escapeHtml(r.candidate)}</td><td>${r.track}</td><td>${r.score}%</td><td>${escapeHtml(r.dates)}</td><td>${r.issued}</td></tr>`; });
+    html += `</table><div class="toolbar"><button class="ghost" onclick="exportCertLog()">Export register as CSV</button></div>`;
+  }
+  html += `<div class="note">The certificate sequence counter and this register live in this browser's local storage only. Export the CSV after each class and file it centrally &mdash; that export, not any single browser, is the authoritative record.</div>`;
+  body.innerHTML = html;
+}
+function trainerSaveSkill(name){
+  const score = document.getElementById('score_'+cssSafe(name)).value;
+  const note = document.getElementById('note_'+cssSafe(name)).value;
+  if(!state.skills[name]) state.skills[name]={text:'',trainerScore:null,note:''};
+  state.skills[name].trainerScore = score || null;
+  state.skills[name].note = note;
+  saveState(); renderTrainerBody(); renderDashboard(); renderHalfContent();
+}
+function trainerSaveWritten(){
+  const v = parseInt(document.getElementById('writtenScoreInput').value,10);
+  state.written.trainerScore = isNaN(v)? null : Math.max(0,Math.min(100,v));
+  state.written.note = document.getElementById('writtenNoteInput').value;
+  saveState(); renderTrainerBody(); renderHalfContent();
+}
+let __downloadsCap = null;
+(async ()=>{ try{ if(window.claude && window.claude.use){ __downloadsCap = await window.claude.use('downloads'); } }catch(e){ __downloadsCap=null; } })();
+async function exportCertLog(){
+  let log=[]; try{ log = JSON.parse(localStorage.getItem('tkotrss_cert_log')||'[]'); }catch(e){}
+  const header = 'Certificate Number,Candidate,Program,Score,Dates,Issued\n';
+  const rows = log.map(r=>[r.number,r.candidate,r.track,r.score+'%',r.dates,r.issued].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const csv = header+rows;
+  if(__downloadsCap){
+    try{ await __downloadsCap.save({filename:'TKOT_RSS_certificate_register.csv', data:csv}); return; }catch(e){}
+  }
+  if(window.URL && window.Blob){
+    try{
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='TKOT_RSS_certificate_register.csv'; a.click();
+      URL.revokeObjectURL(url); return;
+    }catch(e){}
+  }
+  const win = window.open('', '_blank');
+  if(win){ win.document.write('<pre style="white-space:pre-wrap;font-family:monospace;padding:16px;">'+csv.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>'); }
+  else { alert('Could not trigger a download in this view. Copy the register from the Trainer Panel table instead.'); }
+}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
